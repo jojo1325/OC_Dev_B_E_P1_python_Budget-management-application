@@ -6,7 +6,7 @@ year of expenses, so the statistics are meaningful from the first run.
 
 import csv
 import os
-from datetime import datetime
+from datetime import date, datetime
 
 FILENAME = "emma_expenses.csv"  # or "personnal_expenses.csv"
 COLUMNS = ["date", "category", "description", "amount"]
@@ -108,13 +108,184 @@ def add_expense():
 
     print(f"Expense of {expense.amount:.2f} EUR saved.\n")
 
+def show_statistics():
+
+
+    """lecture du fichier CSV dans expenses."""
+    expenses = read_expenses()
+
+
+    """ si aucune dépense n'est enregistrée."""
+    if not expenses:
+        print("No expense saved yet, add one first.\n")
+        return
+
+
+    """Demander à l'utilisateur le nombre de mois à analyser."""
+
+    while True:
+        months_text = input("Number of calendar months to analyze: ").strip()
+
+        try:
+            months = int(months_text)
+        except ValueError:
+            print("Invalid number of months.\n")
+            continue
+
+        if months <= 0:
+            print("Please enter a number of months greater than 0.\n")
+            continue
+
+        break
+
+
+    """Convertir les dates des dépenses pour faciliter la comparaison."""
+    dated_expenses = []
+    for expense in expenses:
+        expense_date_text = expense.date
+        expense_datetime = datetime.strptime(expense_date_text, "%d/%m/%Y")
+        expense_date = expense_datetime.date()
+        dated_expense = (expense_date, expense)
+        dated_expenses.append(dated_expense)
+
+
+    """transformer les dates limites en index."""
+    most_recent_expense_date = max(
+        date_from_pair for date_from_pair, _ in dated_expenses
+    )
+    oldest_expense_date = min(
+        date_from_pair for date_from_pair, _ in dated_expenses
+    )
+
+    latest_month_index = (
+        most_recent_expense_date.year * 12 + most_recent_expense_date.month - 1
+    )
+    oldest_month_index = (
+        oldest_expense_date.year * 12 + oldest_expense_date.month - 1
+    )
+
+
+    """la limite du mois le plus ancien selectionné."""
+    requested_months = months
+    available_months = latest_month_index - oldest_month_index + 1
+    if months > available_months:
+        months = available_months
+        print(
+            f"You requested {requested_months} months, but the saved expenses "
+            f"span {available_months} calendar month(s), starting from "
+            f"{oldest_expense_date.strftime('%d/%m/%Y')}. "
+            f"Using {months} month(s).\n"
+        )
+
+
+    """Calculer la date de début pour filtrer les dépenses."""
+    first_month_index = latest_month_index - months + 1
+    start_year, start_month_offset = divmod(first_month_index, 12)
+    start_date = date(start_year, start_month_offset + 1, 1)
+    if start_date < oldest_expense_date:
+        start_date = oldest_expense_date
+
+
+    """Filtrer les dépenses pour ne garder que celles à partir de la date de début."""
+    filtered_expenses = []
+    for expense_date, expense in dated_expenses:
+        if expense_date >= start_date:
+            filtered_expenses.append(expense)
+
+
+    """Créer une liste des catégories."""
+    list_category = []
+
+    for expense in expenses: 
+        if expense.category not in list_category:
+            list_category.append(expense.category)
+
+
+    """Calcule et affiche les statistiques pour chaque mois et chaque catégorie."""
+    sum_of_monthly_totals = 0
+
+    for month_index in range(first_month_index, latest_month_index + 1):
+        year, month_offset = divmod(month_index, 12)
+        month_number = month_offset + 1
+
+
+        total_for_month = 0
+        expense_count_for_month = 0
+
+        print(f"\nDetails for {month_number:02d}/{year}:")
+
+
+
+        for category in list_category:
+
+
+            total_for_category = 0
+            expense_count_for_category = 0
+
+            for expense_date, expense in dated_expenses:
+                if (
+                    expense_date.year == year
+                    and expense_date.month == month_number
+                    and expense_date >= start_date
+                    and expense.category == category
+                ):
+                    total_for_category = total_for_category + expense.amount
+                    expense_count_for_category = expense_count_for_category + 1
+
+            if expense_count_for_category > 0:
+                
+                
+                print(
+                    f"  {category}: total {total_for_category:.2f} EUR "
+                    
+                )
+            else:
+                print(f"  {category}: total 0.00 EUR")
+
+            total_for_month = total_for_month + total_for_category
+            expense_count_for_month = (
+                expense_count_for_month + expense_count_for_category
+            )
+
+        print(
+            f"Total for {month_number:02d}/{year}: "
+            f"{total_for_month:.2f} EUR over {expense_count_for_month} expense(s)"
+        )
+        if expense_count_for_month > 0:
+            average_for_month = total_for_month / expense_count_for_month
+            print(f"Average per expense for this month: {average_for_month:.2f} EUR")
+        else:
+            print("Average per expense for this month: N/A")
+
+        sum_of_monthly_totals = sum_of_monthly_totals + total_for_month
+
+
+    """Calculer et afficher les statistiques globales sur la période sélectionnée."""
+    total = sum_of_monthly_totals
+    average_per_expense = total / len(filtered_expenses)
+    average_per_month = total / months
+
+    print(
+        f"\nStatistics for {months} calendar month(s) through "
+        f"{most_recent_expense_date.strftime('%d/%m/%Y')}:"
+    )
+    print(
+        f"Total spent: {total:.2f} EUR over "
+        f"{len(filtered_expenses)} expense(s)."
+    )
+    print(f"Average per expense: {average_per_expense:.2f} EUR.")
+    print(f"Average per month: {average_per_month:.2f} EUR.\n")
+
+
+
 
 def show_menu():
     """Display the available choices."""
     print("=== Expense tracker ===")
     print("1. Show history")
     print("2. Add an expense")
-    print("3. Quit")
+    print("3. Statistics")
+    print("4. Quit")
 
 
 def main():
@@ -127,6 +298,8 @@ def main():
         elif choice == "2":
             add_expense()
         elif choice == "3":
+            show_statistics()
+        elif choice == "4":
             print("See you soon!")
             break
         else:
