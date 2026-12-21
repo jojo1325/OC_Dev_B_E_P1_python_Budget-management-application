@@ -285,7 +285,7 @@ def show_menu():
     print("1. Show history")
     print("2. Add an expense")
     print("3. Statistics")
-    print("4. Quit")
+    print("6. Quit")
 
 
 def main():
@@ -299,11 +299,11 @@ def main():
             add_expense()
         elif choice == "3":
             show_statistics()
-        elif choice == "4":
+        elif choice == "6":
             print("See you soon!")
             break
         else:
-            print("Invalid choice, please enter a number between 1 and 3.\n")
+            print("Invalid choice, please enter a number between 1 and 6.\n")
 
 
 if __name__ == "__main__":
