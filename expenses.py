@@ -363,6 +363,109 @@ def car_purchase_simulation():
     print(f"Average monthly savings: {average:.2f} euros")
     print(f"Months needed to save for the car: {months_needed:.2f}")
 
+def simulate_mortgage():
+
+    """ Simulation de prêt immobiler """
+    expenses = read_expenses()
+
+    print("=== Mortgage simulation ===")
+
+    """ les entrées utilisateur pour le revenu mensuel et le pret immobilier cible """
+    while True:
+        try:
+            monthly_income = float(
+                input("Enter your monthly income in euros: ").strip().replace(",", ".")
+            )
+            mortgage_price = float(
+                input("Enter the target mortgage price in euros: ").strip().replace(",", ".")
+            )
+            
+        except ValueError:
+            print("Invalid input. Please enter numeric values for income and mortgage price.")
+            continue
+        if monthly_income <= 0 or mortgage_price <= 0:
+            print("Income and mortgage price must be positive numbers.")
+            continue
+        break
+
+    """Calcule de la moyenne de logement"""
+
+
+    list_categories = []
+    for expense in expenses:
+        if expense.category == "housing":
+            list_categories.append(expense.amount)
+   
+    average_houssing_expense = sum(list_categories) / len(list_categories) if list_categories else 0
+    print(f"Average monthly housing expense: {average_houssing_expense:.2f} EUR")
+
+
+    """Convertir les dates des dépenses."""
+    dated_expenses = []
+    for expense in expenses:
+        expense_date_text = expense.date
+        expense_datetime = datetime.strptime(expense_date_text, "%d/%m/%Y")
+        expense_date = expense_datetime.date()
+        dated_expense = (expense_date, expense)
+        dated_expenses.append(dated_expense)
+
+    """transformer les dates limites en index."""
+    most_recent_expense_date = max(
+        date_from_pair for date_from_pair, _ in dated_expenses
+    )
+    oldest_expense_date = min(
+        date_from_pair for date_from_pair, _ in dated_expenses
+    )
+    
+    latest_month_index = (
+        most_recent_expense_date.year * 12 + most_recent_expense_date.month - 1
+    )
+    oldest_month_index = (
+        oldest_expense_date.year * 12 + oldest_expense_date.month - 1
+    )
+
+    """la moyenne des économies mensuelles"""
+    savings=[]
+
+    for month_index in range(oldest_month_index, latest_month_index + 1):
+        year, month_offset = divmod(month_index, 12)
+        month_number = month_offset + 1
+
+
+        amount_expense = 0
+        
+
+        for expense_date, expense in dated_expenses:
+            if (
+                expense_date.year == year
+                and expense_date.month == month_number
+                ):
+                amount_expense = amount_expense + expense.amount
+        saving= monthly_income - amount_expense
+        savings.append(saving)
+
+    average_savings = sum(savings) / len(savings)
+
+    print(f"Average monthly savings: {average_savings:.2f} EUR")
+
+    monthly_available_funds = average_savings + average_houssing_expense
+
+    print(f"Monthly available funds for mortgage: {monthly_available_funds:.2f} EUR")
+
+    maximum_debt = monthly_available_funds * 0.35
+
+    print(f"Maximum debt for mortgage: {maximum_debt:.2f} EUR")
+
+    number_of_repayment_months = math.ceil(mortgage_price / maximum_debt)
+
+    number_of_repayment_years , remaining_months = divmod(number_of_repayment_months, 12)
+    
+
+    print(f"Number of years to repay the mortgage: {number_of_repayment_years} years and {remaining_months} months")
+
+    if number_of_repayment_months > 25 * 12:
+        print("Warning: The mortgage cannot be repaid within the specified years.")
+
 
 def show_menu():
     """Display the available choices."""
@@ -371,6 +474,7 @@ def show_menu():
     print("2. Add an expense")
     print("3. Statistics")
     print("4. Car Purchase Simulation")
+    print("5. Mortgage simulation")
     print("6. Quit")
 
 
@@ -387,6 +491,8 @@ def main():
             show_statistics()
         elif choice == "4":
             car_purchase_simulation()
+        elif choice == "5":
+            simulate_mortgage()
         elif choice == "6":
             print("See you soon!")
             break
