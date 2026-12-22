@@ -108,6 +108,47 @@ def add_expense():
 
     print(f"Expense of {expense.amount:.2f} EUR saved.\n")
 
+
+def index_period_data():
+
+    """lecture du fichier CSV dans expenses."""
+    expenses = read_expenses()
+
+    dated_expenses = []
+
+    """Convertir les dates des dépenses pour faciliter la comparaison."""
+    dated_expenses = []
+    for expense in expenses:
+        expense_date_text = expense.date
+        expense_datetime = datetime.strptime(expense_date_text, "%d/%m/%Y")
+        expense_date = expense_datetime.date()
+        dated_expense = (expense_date, expense)
+        dated_expenses.append(dated_expense)
+
+
+    """transformer les dates limites en index."""
+    most_recent_expense_date = max(
+        date_from_pair for date_from_pair, _ in dated_expenses
+    )
+    oldest_expense_date = min(
+        date_from_pair for date_from_pair, _ in dated_expenses
+    )
+
+    latest_month_index = (
+        most_recent_expense_date.year * 12 + most_recent_expense_date.month - 1
+    )
+    oldest_month_index = (
+        oldest_expense_date.year * 12 + oldest_expense_date.month - 1
+    )
+
+    return (
+        dated_expenses,
+        oldest_expense_date,
+        most_recent_expense_date,
+        oldest_month_index,
+        latest_month_index,
+    )
+
 def show_statistics():
 
 
@@ -138,32 +179,14 @@ def show_statistics():
 
         break
 
-
-    """Convertir les dates des dépenses pour faciliter la comparaison."""
-    dated_expenses = []
-    for expense in expenses:
-        expense_date_text = expense.date
-        expense_datetime = datetime.strptime(expense_date_text, "%d/%m/%Y")
-        expense_date = expense_datetime.date()
-        dated_expense = (expense_date, expense)
-        dated_expenses.append(dated_expense)
-
-
-    """transformer les dates limites en index."""
-    most_recent_expense_date = max(
-        date_from_pair for date_from_pair, _ in dated_expenses
-    )
-    oldest_expense_date = min(
-        date_from_pair for date_from_pair, _ in dated_expenses
-    )
-
-    latest_month_index = (
-        most_recent_expense_date.year * 12 + most_recent_expense_date.month - 1
-    )
-    oldest_month_index = (
-        oldest_expense_date.year * 12 + oldest_expense_date.month - 1
-    )
-
+    """indexe les dates des dépenses."""
+    (
+    dated_expenses,
+    oldest_expense_date,
+    most_recent_expense_date,
+    oldest_month_index,
+    latest_month_index,
+    ) = index_period_data()
 
     """la limite du mois le plus ancien selectionné."""
     requested_months = months
@@ -307,29 +330,14 @@ def car_purchase_simulation():
             continue
         break
 
-    """Convertir les dates des dépenses."""
-    dated_expenses = []
-    for expense in expenses:
-        expense_date_text = expense.date
-        expense_datetime = datetime.strptime(expense_date_text, "%d/%m/%Y")
-        expense_date = expense_datetime.date()
-        dated_expense = (expense_date, expense)
-        dated_expenses.append(dated_expense)
-
-    """transformer les dates limites en index."""
-    most_recent_expense_date = max(
-        date_from_pair for date_from_pair, _ in dated_expenses
-    )
-    oldest_expense_date = min(
-        date_from_pair for date_from_pair, _ in dated_expenses
-    )
-    
-    latest_month_index = (
-        most_recent_expense_date.year * 12 + most_recent_expense_date.month - 1
-    )
-    oldest_month_index = (
-        oldest_expense_date.year * 12 + oldest_expense_date.month - 1
-    )
+    """indexe les dates des dépenses."""
+    (
+    dated_expenses,
+    oldest_expense_date,
+    most_recent_expense_date,
+    oldest_month_index,
+    latest_month_index,
+    ) = index_period_data()
 
 
     purchases=[]
@@ -400,29 +408,14 @@ def simulate_mortgage():
     print(f"Average monthly housing expense: {average_houssing_expense:.2f} EUR")
 
 
-    """Convertir les dates des dépenses."""
-    dated_expenses = []
-    for expense in expenses:
-        expense_date_text = expense.date
-        expense_datetime = datetime.strptime(expense_date_text, "%d/%m/%Y")
-        expense_date = expense_datetime.date()
-        dated_expense = (expense_date, expense)
-        dated_expenses.append(dated_expense)
-
-    """transformer les dates limites en index."""
-    most_recent_expense_date = max(
-        date_from_pair for date_from_pair, _ in dated_expenses
-    )
-    oldest_expense_date = min(
-        date_from_pair for date_from_pair, _ in dated_expenses
-    )
-    
-    latest_month_index = (
-        most_recent_expense_date.year * 12 + most_recent_expense_date.month - 1
-    )
-    oldest_month_index = (
-        oldest_expense_date.year * 12 + oldest_expense_date.month - 1
-    )
+    """indexe les dates des dépenses."""
+    (
+    dated_expenses,
+    oldest_expense_date,
+    most_recent_expense_date,
+    oldest_month_index,
+    latest_month_index,
+    ) = index_period_data()
 
     """la moyenne des économies mensuelles"""
     savings=[]
